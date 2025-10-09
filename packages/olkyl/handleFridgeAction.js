@@ -4,8 +4,11 @@ const { WebClient } = require("@slack/web-api");
 const { text } = require("body-parser");
 const {
   setAutoOffInDays,
+  setAutoOffTimestamp,
   getAutoOffTimestamp,
   clearAutoOff,
+  formatSwedishDateTime,
+  getAutoOffOptions,
 } = require("./helpers");
 
 // Function starts here - converted to async/await
@@ -48,15 +51,15 @@ async function main(args, res) {
 
   console.log("channel_id: ", channelId);
 
-  // Special handling for setting auto-off timer via dropdown (values like "auto_off_1".."auto_off_7")
-  if (typeof action === "string" && action.startsWith("auto_off_")) {
-    const days = parseFloat(action.replace("auto_off_", ""), 10);
-    const autoOffAt = setAutoOffInDays(days);
+  // Special handling for setting auto-off timer via dropdown (values like "auto_off_at_<timestamp>")
+  if (typeof action === "string" && action.startsWith("auto_off_at_")) {
+    const timestamp = parseInt(action.replace("auto_off_at_", ""), 10);
+    const autoOffAt = setAutoOffTimestamp(timestamp);
     res.status(200).send();
-    const when = new Date(autoOffAt).toLocaleString("sv-SE");
+    const when = formatSwedishDateTime(autoOffAt);
     await slackClient.chat.postMessage({
       channel: channelId,
-      text: `Kylen stängs av automatiskt om ${days} dygn (${when}).`,
+      text: `Timer satt: Kylen stängs av automatiskt ${when}.`,
     });
     return { body: {} };
   }
@@ -225,17 +228,17 @@ async function main(args, res) {
                     type: "static_select",
                     placeholder: {
                       type: "plain_text",
-                      text: "Stäng av automatiskt om...",
+                      text: hasAuto ? "Ändra auto-av" : "Auto-av tid...",
                       emoji: true,
                     },
                     action_id: "auto_off_select",
-                    options: [0.5, 1, 2, 3, 4, 5, 6, 7].map((d) => ({
+                    options: getAutoOffOptions().map((opt) => ({
                       text: {
                         type: "plain_text",
-                        text: `${d} dygn`,
+                        text: opt.text,
                         emoji: true,
                       },
-                      value: `auto_off_${d}`,
+                      value: opt.value,
                     })),
                   },
                 ]
@@ -282,7 +285,7 @@ async function main(args, res) {
         const autoOffAt = getAutoOffTimestamp();
         const hasAuto = Boolean(autoOffAt);
         const when = hasAuto
-          ? new Date(autoOffAt).toLocaleString("sv-SE")
+          ? formatSwedishDateTime(autoOffAt)
           : null;
         await slackClient.chat.postMessage({
           channel: channelId,
@@ -310,17 +313,17 @@ async function main(args, res) {
                   type: "static_select",
                   placeholder: {
                     type: "plain_text",
-                    text: hasAuto ? "Ändra auto-av" : "Auto-av om...",
+                    text: hasAuto ? "Ändra auto-av" : "Auto-av tid...",
                     emoji: true,
                   },
                   action_id: "auto_off_select",
-                  options: [1, 2, 3, 4, 5, 6, 7].map((d) => ({
+                  options: getAutoOffOptions().map((opt) => ({
                     text: {
                       type: "plain_text",
-                      text: `${d} dygn`,
+                      text: opt.text,
                       emoji: true,
                     },
-                    value: `auto_off_${d}`,
+                    value: opt.value,
                   })),
                 },
               ],
@@ -406,7 +409,7 @@ async function getStatus(
     // Create blocks with appropriate action button
     const autoOffAt = getAutoOffTimestamp();
     const hasAuto = Boolean(autoOffAt);
-    const when = hasAuto ? new Date(autoOffAt).toLocaleString("sv-SE") : null;
+    const when = hasAuto ? formatSwedishDateTime(autoOffAt) : null;
     const blocks = [
       {
         type: "section",
@@ -436,17 +439,17 @@ async function getStatus(
                   type: "static_select",
                   placeholder: {
                     type: "plain_text",
-                    text: hasAuto ? "Ändra auto-av" : "Auto-av om...",
+                    text: hasAuto ? "Ändra auto-av" : "Auto-av tid...",
                     emoji: true,
                   },
                   action_id: "auto_off_select",
-                  options: [1, 2, 3, 4, 5, 6, 7].map((d) => ({
+                  options: getAutoOffOptions().map((opt) => ({
                     text: {
                       type: "plain_text",
-                      text: `${d} dygn`,
+                      text: opt.text,
                       emoji: true,
                     },
-                    value: `auto_off_${d}`,
+                    value: opt.value,
                   })),
                 },
               ]
