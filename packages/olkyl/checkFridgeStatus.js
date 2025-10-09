@@ -8,6 +8,7 @@ const {
   setReminderTime,
   getAutoOffTimestamp,
   clearAutoOff,
+  getAutoOffOptions,
 } = require("./helpers");
 
 // Load environment variables from .env file
@@ -130,13 +131,13 @@ async function main(args) {
             type: "static_select",
             placeholder: {
               type: "plain_text",
-              text: "Stäng av automatiskt om...",
+              text: "Auto-av tid...",
               emoji: true,
             },
             action_id: "auto_off_select",
-            options: [1, 2, 3, 4, 5, 6, 7].map((d) => ({
-              text: { type: "plain_text", text: `${d} dygn`, emoji: true },
-              value: `auto_off_${d}`,
+            options: getAutoOffOptions().map((opt) => ({
+              text: { type: "plain_text", text: opt.text, emoji: true },
+              value: opt.value,
             })),
           },
         ],

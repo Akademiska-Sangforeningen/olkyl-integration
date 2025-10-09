@@ -87,6 +87,12 @@ function setAutoOffInDays(days) {
   return autoOffAt;
 }
 
+function setAutoOffTimestamp(timestamp) {
+  const autoOffPath = path.join(__dirname, "autoOff.json");
+  fs.writeFileSync(autoOffPath, JSON.stringify({ autoOffAt: timestamp }, null, 2));
+  return timestamp;
+}
+
 function clearAutoOff() {
   try {
     const autoOffPath = path.join(__dirname, "autoOff.json");
@@ -96,6 +102,58 @@ function clearAutoOff() {
   }
 }
 
+/**
+ * Formats a timestamp in Swedish format: "Fre 5. maj kl. 12:45"
+ */
+function formatSwedishDateTime(timestamp) {
+  const date = new Date(timestamp);
+  
+  const weekdays = ["Sön", "Mån", "Tis", "Ons", "Tor", "Fre", "Lör"];
+  const months = [
+    "jan", "feb", "mars", "apr", "maj", "juni",
+    "juli", "aug", "sep", "okt", "nov", "dec"
+  ];
+  
+  const weekday = weekdays[date.getDay()];
+  const day = date.getDate();
+  const month = months[date.getMonth()];
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  
+  return `${weekday} ${day}. ${month} kl. ${hours}:${minutes}`;
+}
+
+/**
+ * Generate timestamp-based auto-off options
+ * Returns array of {text, value} objects for Slack dropdown
+ */
+function getAutoOffOptions() {
+  const now = Date.now();
+  const options = [];
+  
+  // Hours: 12, 18, 24, 48
+  const hours = [12, 18, 24, 48];
+  hours.forEach(h => {
+    const timestamp = now + (h * 60 * 60 * 1000);
+    options.push({
+      text: formatSwedishDateTime(timestamp),
+      value: `auto_off_at_${timestamp}`
+    });
+  });
+  
+  // Days: 3, 4, 5, 6, 7
+  const days = [3, 4, 5, 6, 7];
+  days.forEach(d => {
+    const timestamp = now + (d * 24 * 60 * 60 * 1000);
+    options.push({
+      text: formatSwedishDateTime(timestamp),
+      value: `auto_off_at_${timestamp}`
+    });
+  });
+  
+  return options;
+}
+
 module.exports = {
   setOff,
   getHoursTimeOn,
@@ -103,5 +161,8 @@ module.exports = {
   getHoursSinceReminder,
   getAutoOffTimestamp,
   setAutoOffInDays,
+  setAutoOffTimestamp,
   clearAutoOff,
+  formatSwedishDateTime,
+  getAutoOffOptions,
 };
