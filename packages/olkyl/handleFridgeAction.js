@@ -514,7 +514,7 @@ async function controlFridge(shellyUrl, deviceId, authKey, action) {
 
 async function getFridgeStatus(shellyUrl, deviceId, authKey) {
   const statusUrl = `${shellyUrl}/device/status?id=${deviceId}&auth_key=${authKey}`;
-  console.log(`Getting fridge status from: ${statusUrl}`);
+  console.log(`Getting fridge status from: ${shellyUrl}`); // Don't log full URL
 
   const response = await fetch(statusUrl);
   console.log(`Status API response status: ${response.status}`);
