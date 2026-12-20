@@ -157,7 +157,7 @@ async function main(args, res) {
         );
       }
     } else {
-      throw new Error(`Failed to control device: ${result}`);
+      throw new Error(`Failed to control device: ${JSON.stringify(result)}`);
     }
 
     const isOn = status?.data?.device_status?.relays[0]?.ison;

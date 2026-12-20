@@ -60,6 +60,8 @@ The getStatus function handles:
 
 ### handleFridgeAction
 
+{URL}/handlefridgeaction
+
 The handleFridgeAction function handles:
 
 - Turning the fridge on or off
